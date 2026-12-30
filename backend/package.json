@@ -1,0 +1,31 @@
+{
+  "name": "clearport-cha-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ClearPort CHA (Clearing/Custom House Agency) secure Node.js + Express 5 + MySQL monolith backend",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "migrate": "node src/database/scripts/migrate.js",
+    "seed": "node src/database/scripts/seed.js",
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.1.0",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "morgan": "^1.10.1",
+    "mysql2": "^3.15.3",
+    "zod": "^4.1.12"
+  }
+}
