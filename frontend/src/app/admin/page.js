@@ -12,6 +12,7 @@ import {
   ArrowRight,
   Globe,
   CheckCircle2,
+  XCircle,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -379,28 +380,42 @@ export default function AdminOverviewPage() {
                 </Link>
               </div>
               <div className="divide-y divide-slate-100 max-h-44 overflow-y-auto custom-scrollbar">
-                {recentCarriers.map((sc) => (
-                  <div key={sc.id} className="px-4 sm:px-5 py-2.5 flex items-center justify-between gap-3 min-w-0">
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold text-slate-900 truncate">{sc.name}</p>
-                      <p className="text-[11px] text-slate-400 truncate">
-                        {sc.onlineTrackingAvailable
-                          ? sc.onlineTrackingUrl
-                          : "Manual updates only"}
-                      </p>
+                {recentCarriers.map((sc) => {
+                  const isActive = sc.status === "Active";
+                  const isOnlineActive = Boolean(sc.onlineTrackingAvailable && isActive);
+                  return (
+                    <div key={sc.id} className="px-4 sm:px-5 py-2.5 flex items-center justify-between gap-3 min-w-0">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-bold text-slate-900 truncate">{sc.name}</p>
+                        <p className="text-[11px] text-slate-400 truncate">
+                          {isOnlineActive
+                            ? sc.onlineTrackingUrl
+                            : !isActive
+                            ? "Carrier inactive"
+                            : "Manual updates only"}
+                        </p>
+                      </div>
+                      <span
+                        className={`shrink-0 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold border whitespace-nowrap ${
+                          isOnlineActive
+                            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                            : !isActive
+                            ? "bg-zinc-100 text-zinc-600 border-zinc-200"
+                            : "bg-slate-100 text-slate-600 border-slate-200"
+                        }`}
+                      >
+                        {isOnlineActive ? (
+                          <CheckCircle2 className="w-3 h-3" />
+                        ) : !isActive ? (
+                          <XCircle className="w-3 h-3" />
+                        ) : (
+                          <Globe className="w-3 h-3" />
+                        )}
+                        {isOnlineActive ? "Online" : !isActive ? "Inactive" : "Manual"}
+                      </span>
                     </div>
-                    <span
-                      className={`shrink-0 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold border whitespace-nowrap ${
-                        sc.onlineTrackingAvailable
-                          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                          : "bg-slate-100 text-slate-600 border-slate-200"
-                      }`}
-                    >
-                      <CheckCircle2 className="w-3 h-3" />
-                      {sc.onlineTrackingAvailable ? "Online" : "Manual"}
-                    </span>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
 

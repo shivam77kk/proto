@@ -125,13 +125,16 @@ async function loadCoreSnapshot(nowMs = Date.now()) {
       : pt
   );
 
-  const carrierLoad = companies.map((sc) => ({
-    id: sc.id,
-    name: (sc.name || "Carrier").split(" (")[0],
-    AutoSynced: sc.onlineTrackingAvailable ? sc.containerCount : 0,
-    Manual: sc.onlineTrackingAvailable ? 0 : sc.containerCount,
-    total: sc.containerCount,
-  }));
+  const carrierLoad = companies.map((sc) => {
+    const isOnlineActive = Boolean(sc.onlineTrackingAvailable && sc.status === "Active");
+    return {
+      id: sc.id,
+      name: (sc.name || "Carrier").split(" (")[0],
+      AutoSynced: isOnlineActive ? sc.containerCount : 0,
+      Manual: isOnlineActive ? 0 : sc.containerCount,
+      total: sc.containerCount,
+    };
+  });
 
   const portMap = {};
   for (const c of activeContainers) {

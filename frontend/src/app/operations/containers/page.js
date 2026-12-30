@@ -125,6 +125,18 @@ function ContainersGridContent() {
     setSearch("");
     setStatusFilter("ALL");
     setCompanyFilter("ALL");
+    setSortBy("UPDATED_DESC");
+  };
+
+  const handleStatusFilterChange = (nextStatus) => {
+    setStatusFilter(nextStatus);
+    if (nextStatus === "Archived") {
+      setScopeTab("ARCHIVED");
+    } else if (nextStatus === "Delivered" && (scopeTab === "ARCHIVED" || scopeTab === "DELAYED")) {
+      setScopeTab("ACTIVE");
+    } else if (scopeTab === "ARCHIVED") {
+      setScopeTab(nextStatus === "ALL" ? "ALL" : "ACTIVE");
+    }
   };
 
   const cascadeTrackingCount = deletingContainer
@@ -231,7 +243,7 @@ function ContainersGridContent() {
         <div className="xl:col-span-2">
           <CustomDropdown
             value={statusFilter}
-            onChange={setStatusFilter}
+            onChange={handleStatusFilterChange}
             options={statusDropdownOptions}
           />
         </div>
@@ -255,7 +267,7 @@ function ContainersGridContent() {
       {filteredContainers.length === 0 ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center shadow-xs">
           <p className="text-base font-bold text-slate-900">
-            No active containers match these filters
+            No containers match these filters
           </p>
           <p className="text-xs text-slate-500 mt-1">
             Clear search or status filters, or register a new container shipment to start tracking.
@@ -316,7 +328,7 @@ function ContainersGridContent() {
                         <div className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
                           <Globe
                             className={`w-3 h-3 shrink-0 ${
-                              row.company?.onlineTrackingAvailable
+                              row.company?.onlineTrackingAvailable && row.company?.status === "Active"
                                 ? "text-emerald-600"
                                 : "text-slate-400"
                             }`}

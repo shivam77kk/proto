@@ -280,3 +280,71 @@ test("Phase 12 regressions: OM activeCompanies parity, exact trackingCount/syncJ
 
   await api("/api/auth/logout", { method: "POST", cookie: omCookie });
 });
+
+test("carrierLoad excludes inactive carriers from AutoSynced even when onlineTrackingAvailable is true", async () => {
+  const omRes = await api("/api/auth/login", {
+    method: "POST",
+    body: { identifier: "OM-104", password: "ClearPort@123" },
+  });
+  const omCookie = getCookieHeader(omRes.res);
+  let companyId = null;
+  const containerId = "INACTLOAD01";
+
+  try {
+    const createdCarrier = await api("/api/shipping-companies", {
+      method: "POST",
+      cookie: adminCookie,
+      body: {
+        name: "Temp Active Carrier",
+        onlineTrackingAvailable: true,
+        onlineTrackingUrl: "https://example.com/track",
+        status: "Active",
+      },
+    });
+    assert.equal(createdCarrier.status, 201);
+    companyId = createdCarrier.json.data.id;
+
+    const createdContainer = await api("/api/containers", {
+      method: "POST",
+      cookie: omCookie,
+      body: {
+        containerId,
+        sourcePort: "INNSA - Nhava Sheva",
+        destinationPort: "AEDXB - Jebel Ali",
+        shippingCompanyId: companyId,
+        customerName: "Temp Load Customer",
+      },
+    });
+    assert.equal(createdContainer.status, 201);
+
+    const activeDash = await api("/api/dashboard/admin", { cookie: adminCookie });
+    assert.equal(activeDash.status, 200);
+    const activeEntry = activeDash.json.data.carrierLoad.find((c) => c.id === companyId);
+    assert.deepEqual(
+      { AutoSynced: activeEntry?.AutoSynced, Manual: activeEntry?.Manual, total: activeEntry?.total },
+      { AutoSynced: 1, Manual: 0, total: 1 }
+    );
+
+    const deactivated = await api(`/api/shipping-companies/${companyId}`, {
+      method: "PATCH",
+      cookie: adminCookie,
+      body: { status: "Inactive" },
+    });
+    assert.equal(deactivated.status, 200);
+
+    const inactiveDash = await api("/api/dashboard/admin", { cookie: adminCookie });
+    assert.equal(inactiveDash.status, 200);
+    const inactiveEntry = inactiveDash.json.data.carrierLoad.find((c) => c.id === companyId);
+    assert.deepEqual(
+      { AutoSynced: inactiveEntry?.AutoSynced, Manual: inactiveEntry?.Manual, total: inactiveEntry?.total },
+      { AutoSynced: 0, Manual: 1, total: 1 }
+    );
+    assert.equal(inactiveDash.json.data.trackableCompanies, activeDash.json.data.trackableCompanies - 1);
+  } finally {
+    await api(`/api/containers/${containerId}`, { method: "DELETE", cookie: omCookie });
+    if (companyId) {
+      await api(`/api/shipping-companies/${companyId}`, { method: "DELETE", cookie: adminCookie });
+    }
+    await api("/api/auth/logout", { method: "POST", cookie: omCookie });
+  }
+});
